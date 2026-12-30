@@ -1,5 +1,5 @@
 # Canine Separation Anxiety: Statistical Analysis of Behavioral Data
-# Complete Analysis with Normality Testing, Group Comparisons, and Multivariate Analyses
+# Complete Analysis with Normality Testing and Group Comparisons.
 # Author: Octavio Hernández, 2026
 
 """
