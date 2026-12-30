@@ -14,7 +14,7 @@ so do not read the numbers as results of the study.
 
     python srp_behavior_analysis.py
 
-Needs numpy, pandas, scipy (>= 1.11) and matplotlib.
+Needs numpy, pandas, scipy (>= 1.11), matplotlib and openpyxl.
 
 Adapted from the analysis code behind the paper. See the README for authorship.
 """
@@ -201,8 +201,8 @@ def compare_groups(df):
 
 # --- Correlations (Tables 7-8) -----------------------------------------------
 
-def strong_correlations(rho, p):
-    """Pairs above the reporting threshold. Exploratory, not corrected.
+def list_correlations(rho, p):
+    """One row per pair of behaviors. Exploratory, not corrected.
 
     Some are forced: a dog that lies more has to stand less.
     """
@@ -210,10 +210,14 @@ def strong_correlations(rho, p):
     pairs = []
     for i in range(len(labels)):
         for j in range(i):
-            if abs(rho[i, j]) >= MIN_RHO and p[i, j] < ALPHA:
-                pairs.append([labels[j], labels[i], rho[i, j], p[i, j]])
-    pairs = pd.DataFrame(pairs, columns=['Behavior A', 'Behavior B', 'rho', 'p'])
-    return pairs.sort_values('rho', ignore_index=True)
+            pairs.append([labels[j], labels[i], rho[i, j], p[i, j]])
+    return pd.DataFrame(pairs, columns=['Behavior A', 'Behavior B', 'rho', 'p'])
+
+
+def strong_correlations(pairs):
+    """Pairs above the reporting threshold."""
+    strong = pairs[(pairs['rho'].abs() >= MIN_RHO) & (pairs['p'] < ALPHA)]
+    return strong.sort_values('rho', ignore_index=True)
 
 
 # --- Figures -----------------------------------------------------------------
@@ -291,6 +295,18 @@ def show(title, table):
     print(table.to_string(index=False, float_format='%.2f'))
 
 
+def save_tables(path, tables):
+    """One Excel sheet per table."""
+    with pd.ExcelWriter(path, engine='openpyxl') as writer:
+        for name, table in tables.items():
+            table.to_excel(writer, sheet_name=name, index=False)
+            for column in writer.sheets[name].columns:
+                is_p = column[0].value.startswith('p')
+                for cell in column:
+                    cell.number_format = '[<0.001]"<0.001";0.000' if is_p else '0.00'
+                writer.sheets[name].column_dimensions[column[0].column_letter].width = 26
+
+
 def main():
     output_dir = Path(__file__).resolve().parent / 'outputs'
     output_dir.mkdir(exist_ok=True)
@@ -307,17 +323,17 @@ def main():
     without_flagged = compare_groups(df[~df['Flagged']])
     show('Group comparison (positive effect = higher in SRP)', results)
     show('Without flagged dogs', without_flagged)
-    results.to_csv(output_dir / 'group_comparison.csv', index=False)
-    without_flagged.to_csv(output_dir / 'group_comparison_without_flagged.csv', index=False)
+    tables = {'Group comparison': results, 'Without flagged dogs': without_flagged}
 
     correlations = {}
     for group, label in GROUP_LABELS.items():
         rho, p = spearmanr(df.loc[df['Group'] == group, ANALYSIS_VARS])
         correlations[group] = (rho, p)
-        pairs = strong_correlations(rho, p)
-        show(f'Correlations, {label}', pairs)
-        pairs.to_csv(output_dir / f'correlations_{label}.csv', index=False)
+        pairs = list_correlations(rho, p)
+        show(f'Correlations, {label}', strong_correlations(pairs))
+        tables[f'Spearman {label}'] = pairs
 
+    save_tables(output_dir / 'results.xlsx', tables)
     plot_groups(df, results).savefig(output_dir / 'group_comparison.png', dpi=200)
     plot_correlations(correlations).savefig(output_dir / 'correlations.png', dpi=200)
 
