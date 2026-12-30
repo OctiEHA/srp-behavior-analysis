@@ -30,8 +30,13 @@ figures are saved in a folder named `outputs`.
 
 ![Synthetic data: 12 behaviors in control and SRP dogs](example_figure.png)
 
-## Authorship
+## Authorship & AI Disclosure
 
-Octavio Emmanuel Hernández Alvarez. Based on my original analysis code and statistical design. As
-part of my standard workflow, I used Claude (Anthropic) to help refactor the script and generate
-the synthetic data and time-check utilities.
+**Author:** Octavio Emmanuel Hernández Alvarez — statistical design, analytical decisions, architecture, and implementation of `src/welfare_stats/behaviour.py` and its pipeline integration.
+
+**Development aid:** Claude (Anthropic) was used for consultation, initial boilerplate generation, drafting specifications and unit tests, and iterative coding guidance under the author's direction.
+
+
+## License
+
+Code released under the [MIT License](LICENSE).
