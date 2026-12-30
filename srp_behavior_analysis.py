@@ -5,19 +5,18 @@
 """
 What do dogs with separation-related problems (SRP) do when the caregiver leaves?
 
-Behavioral analysis of Kotianova et al. (2026), Appl. Anim. Behav. Sci. 305, 107177:
-20 SRP dogs and 20 control dogs, filmed for about 10 min without the caregiver.
-Covers the group comparison (Table 6) and the correlations (Tables 7-8, Fig. S3).
+Behavioral analysis of Kotianova et al. (2026), Appl. Anim. Behav. Sci. 305, 107177.
+Covers the group comparison (Table 6) and the correlations (Tables 7-8, Fig. S3),
+plus a time check.
 
 The real data are not public. The script makes up 40 dogs with the same kind of data,
 so do not read the numbers as results of the study.
 
-    python srp_behavior_analysis.py                 # made-up dogs
-    python srp_behavior_analysis.py dataset.xlsx    # a real file with the same columns
+    python srp_behavior_analysis.py
 
-Needs numpy, pandas, scipy (>= 1.11), matplotlib, and openpyxl to read .xlsx files.
+Needs numpy, pandas, scipy (>= 1.11) and matplotlib.
 
-Adapted from the analysis code behind the paper.
+Adapted from the analysis code behind the paper. See the README for authorship.
 """
 
 
